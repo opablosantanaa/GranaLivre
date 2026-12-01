@@ -39,13 +39,34 @@
                     android:maxLines="1"
                     android:textColor="@color/gl_on_silk" />
 
-                <TextView
-                    android:id="@+id/today"
-                    style="@style/Text.Caption"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/gl_on_silk_secondary" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/today"
+                        style="@style/Text.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/gl_on_silk_secondary" />
+
+                    <ImageButton
+                        android:id="@+id/help"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="-12dp"
+                        android:layout_marginTop="-15dp"
+                        android:layout_marginBottom="-15dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/help_open"
+                        android:padding="16dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_help"
+                        app:tint="@color/gl_on_silk_secondary" />
+                </LinearLayout>
             </LinearLayout>
 
             <com.opablosantanaa.granalivre.ui.widget.CoinView
@@ -217,6 +238,21 @@
                     android:maxLines="1"
                     android:text="@string/card_total"
                     android:textColor="#1A2B2E" />
+
+                <ImageButton
+                    android:id="@+id/add_account"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="-6dp"
+                    android:layout_marginEnd="2dp"
+                    android:layout_marginBottom="-6dp"
+                    android:background="@drawable/bg_period_chip_inset"
+                    android:contentDescription="@string/home_add_account"
+                    android:foreground="?attr/selectableItemBackgroundBorderless"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_plus"
+                    app:tint="#1A2B2E" />
 
                 <TextView
                     android:id="@+id/period"

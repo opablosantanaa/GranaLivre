@@ -84,6 +84,41 @@ public class StatementImportTest extends DatabaseTest {
     }
 
     @Test
+    public void invoiceParcelCreatesTheRemainingParcelsInNextInvoices() throws OfxException {
+        long accountId = createAccount(userId, 0);
+        long cardId = createCard(userId, accountId, 25, 5);
+        OfxStatement october = com.opablosantanaa.granalivre.domain.ofx.CsvParser.parse(
+                "date,title,amount\n2026-10-12,MAGLU PS5 SONY 5/12,100.00\n2026-10-13,Padaria,20.00\n");
+        StatementImportRepository.Preview preview = success(cb -> repository.previewCard(userId, cardId, october, cb));
+        assertEquals(8, preview.rows.get(0).parcel.remaining());
+        assertNull(preview.rows.get(1).parcel);
+        StatementImportRepository.Result result = success(cb -> repository.commitCard(userId, cardId, preview.rows, cb));
+        assertEquals(2, result.imported);
+
+        java.util.List<FinancialTransaction> charges = database.financialTransactionDao().findCardCharges(cardId);
+        assertEquals(9, charges.size());
+        int parcels = 0;
+        for (FinancialTransaction t : charges) {
+            if (t.getInstallment_id() == null) continue;
+            parcels++;
+            assertEquals(10_000, t.getTransaction_amount_cents());
+            int number = t.getTransaction_installment_number();
+            assertEquals(LocalDate.of(2026, 10, 12).plusMonths(number - 5), t.getTransaction_date());
+            assertEquals("MAGLU PS5 SONY (" + number + "/12)", t.getTransaction_description());
+            assertEquals(number == 5, t.getTransaction_import_id() != null);
+        }
+        assertEquals(8, parcels);
+
+        StatementImportRepository.Preview again = success(cb -> repository.previewCard(userId, cardId, october, cb));
+        assertEquals(StatementImportRepository.Block.IMPORTED, again.rows.get(0).block);
+        OfxStatement november = com.opablosantanaa.granalivre.domain.ofx.CsvParser.parse(
+                "date,title,amount\n2026-11-12,MAGLU PS5 SONY 6/12,100.00\n2026-11-13,Farmacia,30.00\n");
+        StatementImportRepository.Preview next = success(cb -> repository.previewCard(userId, cardId, november, cb));
+        assertEquals(StatementImportRepository.Block.CHARGE_DUPLICATE, next.rows.get(0).block);
+        assertEquals(StatementImportRepository.Block.NONE, next.rows.get(1).block);
+    }
+
+    @Test
     public void statementAndInvoiceCannotSwapTargets() throws OfxException {
         long accountId = createAccount(userId, 0);
         long cardId = createCard(userId, accountId, 25, 5);
@@ -207,6 +242,26 @@ public class StatementImportTest extends DatabaseTest {
 
         StatementImportRepository.Preview again = success(cb -> repository.preview(userId, accountId, aesa, cb));
         for (StatementImportRepository.Row row : again.rows) assertTrue(row.duplicate);
+    }
+
+    @Test
+    public void skippedRowsAreNeitherImportedNorLinked() throws OfxException {
+        long accountId = createAccount(userId, 100_000);
+        long pending = expense(accountId, aesaRecurrence(accountId), 27_871, LocalDate.of(2026, 10, 24), false);
+        OfxStatement aesa = OfxParser.parse(AESA.getBytes(StandardCharsets.UTF_8));
+
+        StatementImportRepository.Preview preview = success(cb -> repository.preview(userId, accountId, aesa, cb));
+        assertEquals(pending, preview.rows.get(0).match.getTransaction_id());
+        preview.rows.get(0).skipped = true;
+        assertEquals(0, preview.linkCount());
+        assertEquals(-2_000, preview.selectedNet(null));
+
+        StatementImportRepository.Result result = success(cb -> repository.commit(userId, accountId, preview.rows,
+                null, null, false, cb));
+        assertEquals(2, result.imported);
+        assertEquals(0, result.linked);
+        assertFalse(database.financialTransactionDao().findById(pending).isTransaction_paid());
+        assertEquals(100_000 - 2_000, database.accountDao().findBalance(accountId));
     }
 
     @Test

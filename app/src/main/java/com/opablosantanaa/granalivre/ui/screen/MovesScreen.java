@@ -22,10 +22,10 @@ import com.opablosantanaa.granalivre.entity.TransactionType;
 import com.opablosantanaa.granalivre.entity.Transfer;
 import com.opablosantanaa.granalivre.relation.AccountWithBalance;
 import com.opablosantanaa.granalivre.ui.Dates;
-import com.opablosantanaa.granalivre.ui.CategoryFilters;
 import com.opablosantanaa.granalivre.ui.MainViewModel;
 import com.opablosantanaa.granalivre.ui.Money;
 import com.opablosantanaa.granalivre.ui.Rows;
+import com.opablosantanaa.granalivre.ui.SelectMenu;
 import com.opablosantanaa.granalivre.ui.sheet.TransactionSheet;
 import com.opablosantanaa.granalivre.ui.widget.SegmentedControl;
 
@@ -114,19 +114,33 @@ public class MovesScreen extends Screen {
 
     private void refreshAccounts(View view) {
         List<AccountWithBalance> accounts = vm().accountList.getValue();
-        boolean known = false;
+        List<String> labels = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
+        labels.add(getString(R.string.filter_all_accounts));
+        ids.add(0L);
         if (accounts != null) {
-            for (AccountWithBalance a : accounts) known |= a.account.getAccount_id() == accountFilter;
+            for (AccountWithBalance a : accounts) {
+                labels.add(a.account.getAccount_bank_name());
+                ids.add(a.account.getAccount_id());
+            }
         }
-        if (!known) accountFilter = 0;
-        int visibility = accounts != null && accounts.size() > 1 ? View.VISIBLE : View.GONE;
-        view.findViewById(R.id.account_label).setVisibility(visibility);
-        view.findViewById(R.id.account_scroll).setVisibility(visibility);
-        CategoryFilters.populateAccounts(requireContext(), view.findViewById(R.id.account_filter), accounts,
-                accountFilter, id -> {
-                    accountFilter = id;
-                    renderLater(view);
-                });
+        if (!ids.contains(accountFilter)) accountFilter = 0;
+        TextView select = view.findViewById(R.id.account_select);
+        select.setVisibility(ids.size() > 2 ? View.VISIBLE : View.GONE);
+        bindSelect(select, R.string.account_filter, labels, ids.indexOf(accountFilter), index -> {
+            accountFilter = ids.get(index);
+            refreshAccounts(view);
+            renderLater(view);
+        });
+    }
+
+    private void bindSelect(TextView select, int name, List<String> labels, int selected,
+                            java.util.function.IntConsumer onPick) {
+        String label = labels.get(Math.max(0, selected));
+        select.setText(label);
+        select.setContentDescription(getString(name) + ": " + label);
+        select.setAlpha(1f);
+        select.setOnClickListener(v -> SelectMenu.show(select, labels, selected, onPick));
     }
 
     private boolean inAccount(FinancialTransaction t) {
@@ -139,22 +153,34 @@ public class MovesScreen extends Screen {
     }
 
     private void refreshCategories(View view) {
-        TextView hint = view.findViewById(R.id.category_hint);
-        View scroll = view.findViewById(R.id.category_scroll);
+        TextView select = view.findViewById(R.id.category_select);
         if (filter != IN && filter != OUT) {
-            hint.setText(filter == TRANSFERS ? R.string.category_filter_transfers : R.string.category_filter_pick_type);
-            hint.setVisibility(View.VISIBLE);
-            scroll.setVisibility(View.GONE);
+            int hint = filter == TRANSFERS ? R.string.category_filter_transfers : R.string.category_filter_pick_type;
+            select.setText(R.string.filter_all_categories);
+            select.setContentDescription(getString(R.string.category_filter) + ": " + getString(hint));
+            select.setAlpha(0.5f);
+            select.setOnClickListener(v -> Toast.makeText(requireContext(), hint, Toast.LENGTH_SHORT).show());
             return;
         }
-        hint.setVisibility(View.GONE);
-        scroll.setVisibility(View.VISIBLE);
         TransactionType type = filter == IN ? TransactionType.RECEITA : TransactionType.DESPESA;
-        CategoryFilters.populate(requireContext(), view.findViewById(R.id.category_filter), vm().categoryList.getValue(),
-                type, categoryFilter, id -> {
-                    categoryFilter = id;
-                    renderLater(view);
-                });
+        List<String> labels = new ArrayList<>();
+        List<Long> ids = new ArrayList<>();
+        labels.add(getString(R.string.filter_all_categories));
+        ids.add(0L);
+        List<Category> categories = vm().categoryList.getValue();
+        if (categories != null) {
+            for (Category c : categories) {
+                if (c.getCategory_type() != type || c.getCategory_parent_id() != null) continue;
+                labels.add(c.getCategory_name());
+                ids.add(c.getCategory_id());
+            }
+        }
+        if (!ids.contains(categoryFilter)) categoryFilter = 0;
+        bindSelect(select, R.string.category_filter, labels, ids.indexOf(categoryFilter), index -> {
+            categoryFilter = ids.get(index);
+            refreshCategories(view);
+            renderLater(view);
+        });
     }
 
     private void renderLater(View view) {

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 
-public class BudgetRepository extends BaseRepository {
+public class  BudgetRepository extends BaseRepository {
     private static final long UPDATED_ROW = -1L;
 
     private final BudgetDao budgetDao;

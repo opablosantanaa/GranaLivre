@@ -217,6 +217,13 @@ public class HomeScreen extends Screen {
                 new ProfileSheet().show(getChildFragmentManager(), "profile"));
         view.findViewById(R.id.add_card).setOnClickListener(v ->
                 new CardSheet().show(getChildFragmentManager(), "card"));
+        view.findViewById(R.id.add_account).setOnClickListener(v ->
+                new AccountSheet().show(getChildFragmentManager(), "account"));
+        view.findViewById(R.id.help).setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.help_title)
+                .setMessage(R.string.help_body)
+                .setPositiveButton(R.string.help_close, null)
+                .show());
         view.findViewById(R.id.action_income).setOnClickListener(v -> openEntry(EntrySheet.TYPE_INCOME));
         view.findViewById(R.id.action_expense).setOnClickListener(v -> openEntry(EntrySheet.TYPE_EXPENSE));
         view.findViewById(R.id.action_transfer).setOnClickListener(v -> openEntry(EntrySheet.TYPE_TRANSFER));

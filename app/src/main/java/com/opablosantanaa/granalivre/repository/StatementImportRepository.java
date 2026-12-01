@@ -7,6 +7,7 @@ import android.content.Context;
 import com.opablosantanaa.granalivre.database.AppDatabase;
 import com.opablosantanaa.granalivre.domain.DefaultCategories;
 import com.opablosantanaa.granalivre.domain.InvoiceCalculator;
+import com.opablosantanaa.granalivre.domain.ParcelTag;
 import com.opablosantanaa.granalivre.domain.SalaryPlanner;
 import com.opablosantanaa.granalivre.domain.ofx.CategorySuggester;
 import com.opablosantanaa.granalivre.domain.ofx.OfxStatement;
@@ -14,6 +15,7 @@ import com.opablosantanaa.granalivre.domain.ofx.OfxTransaction;
 import com.opablosantanaa.granalivre.entity.Card;
 import com.opablosantanaa.granalivre.entity.Category;
 import com.opablosantanaa.granalivre.entity.FinancialTransaction;
+import com.opablosantanaa.granalivre.entity.Installment;
 import com.opablosantanaa.granalivre.entity.Invoice;
 import com.opablosantanaa.granalivre.entity.InvoiceStatus;
 import com.opablosantanaa.granalivre.entity.Recurrence;
@@ -44,6 +46,8 @@ public class StatementImportRepository extends BaseRepository {
         public Long categoryId;
         public boolean selected;
         public FinancialTransaction match;
+        public ParcelTag parcel;
+        public boolean skipped;
 
         Row(OfxTransaction source, Block block, Long categoryId) {
             this.source = source;
@@ -58,7 +62,7 @@ public class StatementImportRepository extends BaseRepository {
         }
 
         public boolean links() {
-            return match != null && !selected && !duplicate;
+            return match != null && !selected && !duplicate && !skipped;
         }
     }
 
@@ -188,23 +192,58 @@ public class StatementImportRepository extends BaseRepository {
                     skipped++;
                     continue;
                 }
-                FinancialTransaction t = new FinancialTransaction();
-                t.setUser_id(userId);
-                t.setCard_id(cardId);
-                t.setTransaction_type(TransactionType.DESPESA);
-                t.setTransaction_amount_cents(Math.abs(row.source.amountCents));
-                t.setTransaction_description(row.source.description);
-                t.setTransaction_date(row.source.date);
-                t.setTransaction_paid(true);
-                t.setCategory_id(row.categoryId);
-                t.setTransaction_import_id(row.source.importId);
-                rules.prepare(t);
-                database.financialTransactionDao().insert(t);
+                ParcelTag parcel = fresh.get(i).parcel;
+                if (parcel != null && parcel.remaining() > 1) {
+                    insertRemainingParcels(userId, cardId, row, parcel);
+                } else {
+                    FinancialTransaction t = new FinancialTransaction();
+                    t.setUser_id(userId);
+                    t.setCard_id(cardId);
+                    t.setTransaction_type(TransactionType.DESPESA);
+                    t.setTransaction_amount_cents(Math.abs(row.source.amountCents));
+                    t.setTransaction_description(row.source.description);
+                    t.setTransaction_date(row.source.date);
+                    t.setTransaction_paid(true);
+                    t.setCategory_id(row.categoryId);
+                    t.setTransaction_import_id(row.source.importId);
+                    rules.prepare(t);
+                    database.financialTransactionDao().insert(t);
+                }
                 imported++;
             }
             require(imported > 0 || skipped > 0, "Nenhum lançamento selecionado");
             return new Result(imported, 0, skipped, 0);
         }), callback);
+    }
+
+    private void insertRemainingParcels(long userId, long cardId, Row row, ParcelTag parcel) {
+        long cents = Math.abs(row.source.amountCents);
+        int count = parcel.remaining();
+        LocalDate today = LocalDate.now();
+        Installment installment = new Installment();
+        installment.setUser_id(userId);
+        installment.setInstallment_description(parcel.base);
+        installment.setInstallment_total_cents(cents * count);
+        installment.setInstallment_count(count);
+        installment.setInstallment_first_date(row.source.date);
+        List<FinancialTransaction> parcels = new ArrayList<>(count);
+        for (int k = 0; k < count; k++) {
+            int number = parcel.number + k;
+            FinancialTransaction t = new FinancialTransaction();
+            t.setUser_id(userId);
+            t.setCard_id(cardId);
+            t.setTransaction_type(TransactionType.DESPESA);
+            t.setTransaction_amount_cents(cents);
+            t.setTransaction_description(parcel.base + " (" + number + "/" + parcel.total + ")");
+            t.setTransaction_date(row.source.date.plusMonths(k));
+            t.setTransaction_paid(!t.getTransaction_date().isAfter(today));
+            t.setTransaction_installment_number(number);
+            t.setCategory_id(row.categoryId);
+            if (k == 0) t.setTransaction_import_id(row.source.importId);
+            rules.prepare(t);
+            parcels.add(t);
+        }
+        database.installmentDao().insertWithParcels(installment, parcels);
     }
 
     static int chargeSign(List<OfxTransaction> transactions) {
@@ -261,9 +300,12 @@ public class StatementImportRepository extends BaseRepository {
                     block = Block.NONE;
                 }
             }
-            String name = CategorySuggester.suggest(t.description, false);
+            ParcelTag parcel = charge ? ParcelTag.parse(t.description) : null;
+            String name = CategorySuggester.suggest(parcel == null ? t.description : parcel.base, false);
             Long categoryId = name == null ? null : expense.get(name);
-            rows.add(new Row(normalized, block, categoryId == null ? fallback : categoryId));
+            Row row = new Row(normalized, block, categoryId == null ? fallback : categoryId);
+            row.parcel = parcel;
+            rows.add(row);
         }
         return rows;
     }

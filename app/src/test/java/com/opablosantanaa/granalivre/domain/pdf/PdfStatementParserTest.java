@@ -133,6 +133,92 @@ public class PdfStatementParserTest {
     }
 
     @Test
+    public void itauCurrentAccountWithDescriptionColumnAndWrappedCells() throws OfxException {
+        OfxStatement s = parseAt(
+                "47:FULANO DE TAL",
+                "62:CPF: 000.000.000-00 agência: 1234 conta: 0012345-6",
+                "121:Saldo em conta",
+                "139:R$ 1.033,00",
+                "191:Limite da Conta utilizado | Limite da Conta disponível | Limite da Conta total*",
+                "209:R$ 0,00 | R$ 100,00 | R$ 100,00",
+                "305:Extrato conta corrente",
+                "329:Período de visualização: 01/10/2026 até 31/10/2026 | Emitido em: 31/10/2026 10:00:00",
+                "423:Data | Lançamentos | Descrição | Valor (R$) | Saldo (R$)",
+                "450:20/10/2026 | 1.032,00",
+                "475:20/10/2026 PIX ENVIADO | MARIA DA SILVA | -10,00",
+                "492:SANTOS",
+                "508:FERREIRA",
+                "533:20/10/2026 PAGAMENTO DE PIX QR | UBER DO BRASIL | -8,00",
+                "550:CODE | TECNOLOGIA LTDA.",
+                "575:20/10/2026 PAGAMENTO DE PIX QR | NU PAGAMENTOS S/A | -50,00",
+                "592:CODE",
+                "617:15/10/2026 | 1.100,00",
+                "642:15/10/2026 RENDIMENTOS | REND PAGO APLIC AUT | 0,50",
+                "659:MAIS",
+                "684:15/10/2026 PIX RECEBIDO | JOAO PEREIRA | 99,50",
+                "709:01/10/2026 | 1.000,00",
+                "760:Posição consolidada",
+                "790:Descrição | Valor",
+                "819:(+) saldo em aplicação automática - aplic aut mais | R$ 1.032,00",
+                "839:Limite total | R$ 100,00",
+                "870:Consultas, informações e serviços transacionais, acesse itau.com.br ou ligue 4004 4828",
+                "880:Ou entre em contato agora mesmo através do Fale conosco, no site do Itaú. www.itau.com.br");
+        assertEquals("Itaú", s.bankId);
+        assertEquals("0012345-6", s.accountId);
+        assertEquals(5, s.transactions.size());
+        assertTx(s.transactions.get(0), "2026-10-15", 9950, "PIX RECEBIDO JOAO PEREIRA");
+        assertTx(s.transactions.get(1), "2026-10-15", 50, "RENDIMENTOS REND PAGO APLIC AUT MAIS");
+        assertTx(s.transactions.get(2), "2026-10-20", -5000, "PAGAMENTO DE PIX QR CODE NU PAGAMENTOS S/A");
+        assertTx(s.transactions.get(3), "2026-10-20", -800, "PAGAMENTO DE PIX QR CODE UBER DO BRASIL TECNOLOGIA LTDA.");
+        assertTx(s.transactions.get(4), "2026-10-20", -1000, "PIX ENVIADO MARIA DA SILVA SANTOS FERREIRA");
+        assertEquals(100_000 + net(s), 103_200);
+        assertEquals(Long.valueOf(103_200), s.ledgerBalanceCents);
+        assertEquals(LocalDate.of(2026, 10, 20), s.ledgerBalanceDate);
+        assertEquals(LocalDate.of(2026, 10, 1), s.start);
+    }
+
+    @Test
+    public void bancoDoBrasilClosingBalanceMatchesTheMovements() throws OfxException {
+        OfxStatement s = parseAt(
+                "39:Extrato de Conta Corrente",
+                "59:Cliente: FULANA DE TAL EXEMPLO",
+                "75:Período: 01 a 31/10/2026 | Agência: 1234-5 Conta: 12345-6",
+                "102:Lançamentos",
+                "116:Dia | Lote | Documento | Histórico | Valor",
+                "131:30/09/2026 | Saldo Anterior | 100,00 (+)",
+                "146:Pix - Recebido",
+                "157:05/10/2026 | 68 | 202210050912001 | 05/10 09:12 00000000000 MARIA | 250,00 (+)",
+                "169:SOUZA",
+                "184:Pix - Enviado",
+                "195:08/10/2026 | 99 | 100818 | 08/10 18:40 MERCADO EXEMPLO | 80,00 (-)",
+                "222:Pagamento de Boleto",
+                "233:10/10/2026 | 13105 | 61001 | ENERGIA EXEMPLO | 150,00 (-)",
+                "260:Tarifa Pacote de Serviços",
+                "271:15/10/2026 | 13113 | 101500 | Cobrança referente 10/2026 | 12,50 (-)",
+                "298:Pix - Recebido",
+                "309:20/10/2026 | 68 | 202234121449991 | 20/10 22:34 00000000000 JOAO | 0,15 (+)",
+                "321:PEREIRA",
+                "335:20/10/2026 | S A L D O | 107,65 (+)",
+                "357:Informações Adicionais",
+                "371:Saldo | 107,65 (+)",
+                "386:Juros * | 0,00",
+                "401:Data de Debito de Juros | 03/11/2026",
+                "482:Lançamentos Futuros",
+                "495:Dia | Histórico | Valor",
+                "512:00/00/0000 | 0,00 (+)");
+        assertEquals("Banco do Brasil", s.bankId);
+        assertEquals("12345-6", s.accountId);
+        assertEquals(5, s.transactions.size());
+        assertTx(s.transactions.get(0), "2026-10-05", 25_000, "Pix - Recebido MARIA SOUZA");
+        assertTx(s.transactions.get(1), "2026-10-08", -8_000, "Pix - Enviado MERCADO EXEMPLO");
+        assertTx(s.transactions.get(3), "2026-10-15", -1_250, "Tarifa Pacote de Serviços Cobrança referente 10/2026");
+        assertTx(s.transactions.get(4), "2026-10-20", 15, "Pix - Recebido JOAO PEREIRA");
+        assertEquals(Long.valueOf(10_765), s.ledgerBalanceCents);
+        assertEquals(LocalDate.of(2026, 10, 20), s.ledgerBalanceDate);
+        assertEquals(10_000 + net(s), (long) s.ledgerBalanceCents);
+    }
+
+    @Test
     public void bancoDoBrasilParenthesizedSignsAndFutureEntries() throws OfxException {
         OfxStatement s = parseAt(
                 "10:Extrato de Conta Corrente",

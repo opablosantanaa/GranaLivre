@@ -45,8 +45,6 @@ public class AnalyticsScreen extends Screen {
     private int chartSelected = -1;
     private long categoryFilter;
     private TransactionType categoryType = TransactionType.DESPESA;
-    private static final int CHART_INCOME = 0xFF4ADE80;
-    private static final int CHART_EXPENSE = 0xFFF87171;
     private long[] chartIncome = new long[0];
     private long[] chartExpense = new long[0];
 
@@ -67,8 +65,8 @@ public class AnalyticsScreen extends Screen {
         SegmentedControl segmented = view.findViewById(R.id.period);
         segmented.setOptions(getString(R.string.analytics_week_short), getString(R.string.analytics_month_short),
                 getString(R.string.analytics_year_short));
-        segmented.setPalette(color(R.color.gl_ink_line), color(R.color.gl_on_ink_secondary),
-                0xFF2E3D41, color(R.color.gl_on_ink));
+        segmented.setPalette(color(R.color.gl_chart_line), color(R.color.gl_chart_text_secondary),
+                color(R.color.gl_chart_pill), color(R.color.gl_chart_text));
         segmented.select(period, false);
         segmented.setOnChange(index -> {
             period = index;
@@ -77,15 +75,15 @@ public class AnalyticsScreen extends Screen {
         });
 
         TrendChartView chart = view.findViewById(R.id.chart);
-        chart.setColors(CHART_INCOME, CHART_EXPENSE, color(R.color.gl_on_ink), color(R.color.gl_on_ink_secondary),
-                color(R.color.gl_ink), 0xFF2E3D41);
+        chart.setColors(color(R.color.gl_income), color(R.color.gl_expense), color(R.color.gl_chart_text),
+                color(R.color.gl_chart_text_secondary), color(R.color.gl_chart_bg), color(R.color.gl_chart_pill));
         chart.setAxisFormatter(Money::compact);
         chart.setOnSelect(index -> {
             chartSelected = index;
             renderLegend(view);
         });
-        view.findViewById(R.id.legend_income_line).setBackgroundTintList(ColorStateList.valueOf(CHART_INCOME));
-        view.findViewById(R.id.legend_expense_line).setBackgroundTintList(ColorStateList.valueOf(CHART_EXPENSE));
+        view.findViewById(R.id.legend_income_line).setBackgroundTintList(ColorStateList.valueOf(color(R.color.gl_income)));
+        view.findViewById(R.id.legend_expense_line).setBackgroundTintList(ColorStateList.valueOf(color(R.color.gl_expense)));
 
         MainViewModel vm = vm();
         com.google.android.material.chip.ChipGroup categoryChips = view.findViewById(R.id.category_filter);
@@ -253,7 +251,7 @@ public class AnalyticsScreen extends Screen {
             totalExpense += values[i];
         }
         ((TextView) view.findViewById(R.id.net)).setText(
-                Money.styled(totalIncome - totalExpense, color(R.color.gl_on_ink_secondary), true));
+                Money.styled(totalIncome - totalExpense, color(R.color.gl_chart_text_secondary), true));
         TextView resultLabel = view.findViewById(R.id.result_label);
         TextView resultCaption = view.findViewById(R.id.net_caption);
         if (categoryFilter == 0) {

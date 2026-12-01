@@ -90,6 +90,7 @@ public final class PdfStatementParser {
         float reach = reach(rows);
         String all = normalize(joinAll(lines));
         String bank = bank(all);
+        boolean itauCurrentAccount = "Itaú".equals(bank) && all.contains("data lancamentos descricao valor");
         LocalDate periodStart = null;
         LocalDate periodEnd = null;
 
@@ -115,6 +116,7 @@ public final class PdfStatementParser {
                 }
             }
             if (lower.startsWith("lancamentos futuros")) break;
+            if (itauCurrentAccount && lower.startsWith("posicao consolidada")) break;
             if (lower.startsWith("saldo final") && summaryLedger == null) {
                 Amount balance = firstAmount(joined);
                 if (balance != null) summaryLedger = balance.signed();
@@ -163,12 +165,21 @@ public final class PdfStatementParser {
                 if (isTableHeader(lower) || isNoise(lower)) {
                     barrier(orphans, last, row, reach);
                     last = null;
+                } else if (itauCurrentAccount) {
+                    if (last != null) last.below.add(joined.trim());
                 } else {
                     orphans.add(new Orphan(joined.trim(), row));
                 }
                 continue;
             }
             if (lower.startsWith("total") || lower.startsWith("saldo") && leading == null) {
+                barrier(orphans, last, row, reach);
+                last = null;
+                continue;
+            }
+            if (itauCurrentAccount && leading != null && texts.isEmpty() && amounts.size() == 1) {
+                dayBalances.add(new HashMap.SimpleEntry<>(leading, amounts.get(0).signed()));
+                current = leading;
                 barrier(orphans, last, row, reach);
                 last = null;
                 continue;
@@ -215,6 +226,7 @@ public final class PdfStatementParser {
         Map<String, Integer> seen = new HashMap<>();
         for (Anchor a : moves) {
             String description = description(a);
+            if (itauCurrentAccount) description = description.replaceFirst("PIX QR (.+?) CODE\\b", "PIX QR CODE $1");
             String key = a.date + ":" + a.signedCents + ":" + normalize(description);
             int n = seen.merge(key, 1, Integer::sum);
             String importId = "pdf:" + Integer.toHexString((bank + ":" + key + ":" + n).hashCode());
@@ -521,6 +533,7 @@ public final class PdfStatementParser {
     }
 
     static String bank(String all) {
+        if (all.contains("www.itau.com.br")) return "Itaú";
         if (all.contains("nubank") || all.contains("nu pagamentos")) return "Nubank";
         if (all.contains("banco inter")) return "Inter";
         if (all.contains("mercado pago") || all.contains("mercadopago")) return "Mercado Pago";

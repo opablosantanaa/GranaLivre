@@ -24,6 +24,11 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.opablosantanaa.granalivre.R;
 import com.opablosantanaa.granalivre.domain.ofx.OfxStatement;
+import com.opablosantanaa.granalivre.domain.ofx.OfxTransaction;
+import com.opablosantanaa.granalivre.entity.TransactionType;
+import com.opablosantanaa.granalivre.ui.SelectMenu;
+import com.google.android.material.datepicker.MaterialDatePicker;
+import androidx.core.util.Pair;
 import com.opablosantanaa.granalivre.domain.DefaultCategories;
 import com.opablosantanaa.granalivre.entity.Card;
 import com.opablosantanaa.granalivre.entity.Category;
@@ -36,18 +41,31 @@ import com.opablosantanaa.granalivre.ui.Dates;
 import com.opablosantanaa.granalivre.ui.MainViewModel;
 import com.opablosantanaa.granalivre.ui.Money;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ImportSheet extends BaseSheet {
     private static final int TYPE_HEADER = 0;
     private static final int TYPE_ROW = 1;
+    private static final int RANGE_WEEK = 1;
+    private static final int RANGE_MONTH = 2;
+    private static final int RANGE_TWO_MONTHS = 3;
+    private static final int RANGE_CUSTOM = 4;
+    private static final int KIND_INCOME = 1;
+    private static final int KIND_EXPENSE = 2;
 
     private OfxStatement statement;
     private Preview preview;
     private long accountId;
     private long cardId;
+    private int range;
+    private int kind;
+    private LocalDate customFrom;
+    private LocalDate customTo;
     private View root;
     private View header;
     private final RowsAdapter adapter = new RowsAdapter();
@@ -114,6 +132,8 @@ public class ImportSheet extends BaseSheet {
         if (accounts.getChildCount() > 0) ((Chip) accounts.getChildAt(0)).setChecked(true);
 
         ((MaterialSwitch) header.findViewById(R.id.adjust)).setOnCheckedChangeListener((b, checked) -> updateButton());
+        header.findViewById(R.id.toggle_all).setOnClickListener(v -> toggleAll());
+        renderSelectors();
         view.findViewById(R.id.save).setOnClickListener(v -> save());
         updateButton();
     }
@@ -130,6 +150,7 @@ public class ImportSheet extends BaseSheet {
             public void onSuccess(Preview result) {
                 if (!isAdded() || accountId != Math.max(target, 0) || cardId != Math.max(-target, 0)) return;
                 preview = result;
+                applySelection();
                 int fresh = 0;
                 for (Row row : preview.rows) if (!row.duplicate) fresh++;
                 int matched = preview.matchedCount();
@@ -167,7 +188,11 @@ public class ImportSheet extends BaseSheet {
     }
 
     private void bindRow(View item, Row row) {
-        ((TextView) item.findViewById(R.id.title)).setText(row.source.description.isEmpty()
+        boolean parcels = row.parcel != null && row.parcel.remaining() > 1;
+        ((TextView) item.findViewById(R.id.title)).setText(parcels
+                ? getString(R.string.import_parcel, row.parcel.base, row.parcel.number, row.parcel.total,
+                row.parcel.remaining())
+                : row.source.description.isEmpty()
                 ? getString(row.source.isIncome() ? R.string.entry_type_income : R.string.entry_type_expense)
                 : row.source.description);
         ((TextView) item.findViewById(R.id.date)).setText(Dates.shortDate(row.source.date));
@@ -181,13 +206,25 @@ public class ImportSheet extends BaseSheet {
         check.setEnabled(!row.duplicate);
         check.setContentDescription(row.source.description + ", " + Money.plain(row.source.amountCents));
         check.setOnCheckedChangeListener((b, checked) -> {
-            row.selected = checked;
+            if (row.skipped) {
+                row.skipped = false;
+                row.selected = row.match == null;
+            } else {
+                row.selected = checked;
+            }
             renderReconcile();
-            if (row.match != null) bindRow(item, row);
+            renderSelectionHint();
+            bindRow(item, row);
         });
 
         TextView category = item.findViewById(R.id.category);
-        if (row.duplicate) {
+        if (row.skipped && !row.duplicate) {
+            category.setText(R.string.import_out_of_selection);
+            category.setTextColor(color(R.color.gl_text_secondary));
+            category.setOnClickListener(null);
+            category.setClickable(false);
+            item.setAlpha(0.55f);
+        } else if (row.duplicate) {
             category.setText(blockLabel(row.block));
             category.setTextColor(color(R.color.gl_text_secondary));
             category.setOnClickListener(null);
@@ -208,6 +245,135 @@ public class ImportSheet extends BaseSheet {
             category.setOnClickListener(v -> pickCategory(category, row));
             item.setAlpha(1f);
         }
+    }
+
+    private LocalDate lastDate() {
+        LocalDate last = null;
+        for (OfxTransaction t : statement.transactions) {
+            if (last == null || t.date.isAfter(last)) last = t.date;
+        }
+        return last == null ? LocalDate.now() : last;
+    }
+
+    private LocalDate[] rangeDates() {
+        LocalDate end = lastDate();
+        switch (range) {
+            case RANGE_WEEK: return new LocalDate[]{end.minusDays(6), end};
+            case RANGE_MONTH: return new LocalDate[]{end.minusMonths(1).plusDays(1), end};
+            case RANGE_TWO_MONTHS: return new LocalDate[]{end.minusMonths(2).plusDays(1), end};
+            case RANGE_CUSTOM: return new LocalDate[]{customFrom, customTo};
+            default: return null;
+        }
+    }
+
+    private boolean eligible(Row row) {
+        LocalDate[] dates = rangeDates();
+        if (dates != null && (row.source.date.isBefore(dates[0]) || row.source.date.isAfter(dates[1]))) return false;
+        if (kind == KIND_INCOME) return row.type() == TransactionType.RECEITA;
+        if (kind == KIND_EXPENSE) return row.type() == TransactionType.DESPESA;
+        return true;
+    }
+
+    private void applySelection() {
+        if (preview == null) return;
+        for (Row row : preview.rows) {
+            if (row.duplicate) continue;
+            row.skipped = row.match == null && !eligible(row);
+            row.selected = !row.skipped && row.match == null;
+        }
+        refreshRows();
+    }
+
+    private void toggleAll() {
+        if (preview == null) return;
+        if (selectedCount() == 0) {
+            applySelection();
+            return;
+        }
+        for (Row row : preview.rows) {
+            if (row.duplicate) continue;
+            row.skipped = row.match == null;
+            row.selected = false;
+        }
+        refreshRows();
+    }
+
+    private void refreshRows() {
+        adapter.notifyDataSetChanged();
+        renderReconcile();
+        renderSelectionHint();
+    }
+
+    private void renderSelectionHint() {
+        TextView hint = header.findViewById(R.id.selection_hint);
+        MaterialButton toggle = header.findViewById(R.id.toggle_all);
+        int included = selectedCount();
+        LocalDate[] dates = rangeDates();
+        String count = included == 0 ? getString(R.string.import_selected_none)
+                : getResources().getQuantityString(R.plurals.import_selected, included, included);
+        hint.setText(dates == null ? count : getString(R.string.import_selection_range,
+                Dates.shortDate(dates[0]), Dates.shortDate(dates[1]), count));
+        toggle.setText(included == 0 ? R.string.import_select_all : R.string.import_select_none);
+        toggle.setEnabled(preview != null);
+    }
+
+    private void renderSelectors() {
+        List<String> ranges = Arrays.asList(getString(R.string.import_range_all), getString(R.string.import_range_week),
+                getString(R.string.import_range_month), getString(R.string.import_range_two_months),
+                getString(R.string.import_range_custom));
+        List<String> kinds = Arrays.asList(getString(R.string.import_kind_all), getString(R.string.import_kind_income),
+                getString(R.string.import_kind_expense));
+        TextView rangeSelect = header.findViewById(R.id.range_select);
+        TextView kindSelect = header.findViewById(R.id.kind_select);
+        String rangeLabel = range == RANGE_CUSTOM
+                ? getString(R.string.import_range_custom_label, Dates.shortDate(customFrom), Dates.shortDate(customTo))
+                : ranges.get(range);
+        rangeSelect.setText(rangeLabel);
+        rangeSelect.setContentDescription(getString(R.string.import_range) + ": " + rangeLabel);
+        rangeSelect.setOnClickListener(v -> SelectMenu.show(rangeSelect, ranges, range, index -> {
+            if (index == RANGE_CUSTOM) {
+                pickCustomRange();
+                return;
+            }
+            range = index;
+            renderSelectors();
+            applySelection();
+        }));
+        kindSelect.setText(kinds.get(kind));
+        kindSelect.setContentDescription(getString(R.string.import_kind) + ": " + kinds.get(kind));
+        kindSelect.setOnClickListener(v -> SelectMenu.show(kindSelect, kinds, kind, index -> {
+            kind = index;
+            renderSelectors();
+            applySelection();
+        }));
+        renderSelectionHint();
+    }
+
+    private void pickCustomRange() {
+        LocalDate end = lastDate();
+        LocalDate start = statement.start != null && !statement.start.isAfter(end) ? statement.start : end.minusMonths(1);
+        MaterialDatePicker<Pair<Long, Long>> picker = MaterialDatePicker.Builder.dateRangePicker()
+                .setTitleText(R.string.import_range_custom)
+                .setSelection(new Pair<>(utcMillis(customFrom != null ? customFrom : start),
+                        utcMillis(customTo != null ? customTo : end)))
+                .build();
+        picker.addOnPositiveButtonClickListener(selection -> {
+            if (selection.first == null || selection.second == null) return;
+            customFrom = utcDate(selection.first);
+            customTo = utcDate(selection.second);
+            range = RANGE_CUSTOM;
+            renderSelectors();
+            applySelection();
+        });
+        picker.show(getChildFragmentManager(), "range");
+    }
+
+    private static long utcMillis(LocalDate date) {
+        return date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli();
+    }
+
+    private static LocalDate utcDate(long millis) {
+        return Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate();
     }
 
     private void pickCategory(TextView anchor, Row row) {

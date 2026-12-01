@@ -86,7 +86,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/analytics_result"
-                        android:textColor="@color/gl_on_ink" />
+                        android:textColor="@color/gl_chart_text" />
 
                     <TextView
                         android:id="@+id/net"
@@ -98,7 +98,7 @@
                         android:autoSizeMinTextSize="16sp"
                         android:autoSizeTextType="uniform"
                         android:maxLines="1"
-                        android:textColor="@color/gl_on_ink" />
+                        android:textColor="@color/gl_chart_text" />
 
                     <TextView
                         android:id="@+id/net_caption"
@@ -106,7 +106,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:textColor="@color/gl_on_ink_secondary" />
+                        android:textColor="@color/gl_chart_text_secondary" />
                 </LinearLayout>
 
                 <com.opablosantanaa.granalivre.ui.widget.SegmentedControl
@@ -127,7 +127,7 @@
                 android:layout_marginStart="-18dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="-18dp"
-                android:background="@color/gl_ink_line" />
+                android:background="@color/gl_chart_line" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -148,7 +148,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:textColor="@color/gl_on_ink" />
+                    android:textColor="@color/gl_chart_text" />
 
                 <View
                     android:id="@+id/legend_expense_line"
@@ -163,7 +163,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:textColor="@color/gl_on_ink" />
+                    android:textColor="@color/gl_chart_text" />
             </LinearLayout>
         </LinearLayout>
 

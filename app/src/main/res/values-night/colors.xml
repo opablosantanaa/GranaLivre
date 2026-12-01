@@ -28,4 +28,10 @@
     <color name="gl_on_light_silk">#E6EEF0</color>
     <color name="gl_on_light_silk_secondary">#9AABAE</color>
     <color name="gl_on_light_silk_line">#59E6EEF0</color>
+
+    <color name="gl_chart_bg">#172124</color>
+    <color name="gl_chart_line">#2E3D41</color>
+    <color name="gl_chart_text">#E6EEF0</color>
+    <color name="gl_chart_text_secondary">#9AABAE</color>
+    <color name="gl_chart_pill">#2E3D41</color>
 </resources>

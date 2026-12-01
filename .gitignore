@@ -35,15 +35,17 @@ secrets.properties
 google-services.json
 GoogleService-Info.plist
 
-# Release: o APK fica no repositório, o mapeamento de ofuscação não
+# Release: o app é distribuído pela Play Store, o APK e o mapeamento de ofuscação ficam fora do repositório
 app/release/*
-!app/release/granalivre.apk
 !app/release/output-metadata.json
 mapping.txt
+*.apk
+*.aab
 
 # Configurações locais da IDE e do dispositivo
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
+/.idea/appInsightsSettings.xml
 /.idea/shelf
 /.claude/settings.local.json
 
@@ -55,3 +57,4 @@ granalivre-backup-*.json
 
 # Arquivos de design
 /design/
+/claude_brain/

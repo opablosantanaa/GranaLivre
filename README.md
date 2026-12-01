@@ -8,19 +8,17 @@ Todos os dados ficam **somente no aparelho**, em um banco **Room (SQLite)**. O a
 
 ## 📲 Instalação
 
-O aplicativo está disponível para celulares com **Android 8.0 ou superior**.
-
-> 🚀 **Em breve na Google Play Store.** Enquanto isso, instale pelo APK abaixo.
+O aplicativo está disponível na **Google Play Store** para celulares com **Android 8.0 ou superior**. Versão atual: **1.05**.
 
 ### Baixar o aplicativo
 
-[**📥 Baixar granalivre.apk**](app/release/granalivre.apk)
+[**📥 Baixar na Google Play**](https://play.google.com/store/apps/details?id=com.opablosantanaa.granalivre)
 
-1. Baixe o APK pelo link acima no celular.
-2. Abra o arquivo `granalivre.apk`.
-3. Se solicitado pelo Android, autorize **Instalar apps desconhecidos** para o navegador ou gerenciador de arquivos utilizado.
-4. Confirme a instalação e abra o **Grana Livre**.
-5. No Android 13 ou superior, permita as notificações para receber os avisos de vencimento.
+1. Abra o link acima no celular ou procure por **Grana Livre** na Play Store.
+2. Toque em **Instalar** e abra o **Grana Livre**.
+3. No Android 13 ou superior, permita as notificações para receber os avisos de vencimento.
+
+As atualizações chegam automaticamente pela Play Store.
 
 Não é necessário instalar Android Studio, conectar o celular a um computador ou ter conexão com a internet para usar o aplicativo.
 
@@ -29,21 +27,21 @@ Não é necessário instalar Android Studio, conectar o celular a um computador 
 ## 🚀 Funcionalidades
 
 - **Primeiro acesso guiado**: o mascote (uma moeda sorridente) pergunta nome e data de nascimento. As categorias padrão de receitas e despesas já vêm prontas.
-- **Início**: saldo total e por conta em páginas deslizáveis, receitas e despesas da semana ou do mês, fatura atual, total de despesas recorrentes, gráfico de evolução e últimos lançamentos.
+- **Início**: saldo total e por conta em páginas deslizáveis, receitas e despesas da semana ou do mês, fatura atual, total de despesas recorrentes, gráfico de evolução e últimos lançamentos. Um botão **+** ao lado do seletor de período cria uma conta, e o **?** ao lado da data explica os extratos aceitos e cada seção do app.
 - **Contas**: conta corrente, poupança, investimentos e dinheiro. O saldo é **calculado** a partir do saldo inicial, dos lançamentos pagos, das transferências e das faturas quitadas, por isso nunca fica fora de sincronia.
 - **Lançamentos**: receitas, despesas e transferências entre contas, com categoria, data, status de pago/pendente e opção de repetir todo mês.
 - **Cartões de crédito**: apelido, bandeira, últimos 4 dígitos, limite, dia de fechamento e de vencimento. As faturas são criadas automaticamente conforme as compras são lançadas.
 - **Faturas**: navegação entre meses, compras da fatura, limite disponível, pagamento por uma conta escolhida e opção de desfazer o pagamento. Fatura paga não aceita alterações.
 - **Compras parceladas**: divisão do total sem perder centavos (a primeira parcela recebe o resto), com cada parcela na fatura do seu mês.
 - **Recorrentes**: despesas e receitas semanais, mensais ou anuais, com pausa, retomada, alertas de atraso e registro de pagamento total ou em parcela.
-- **Movimentos**: lista mensal agrupada por dia, com totais de entradas, saídas e resultado. O filtro de categoria acompanha o tipo escolhido: categorias de receita em Entradas e de despesa em Saídas. Ao filtrar por uma categoria, os lançamentos das subcategorias dela também aparecem. Com duas contas ou mais, um filtro por **conta** mostra só os lançamentos e transferências daquela conta, com os totais recalculados.
-- **Análises**: resultado por semana, mês ou ano, gastos e receitas por categoria, orçamento do mês e mapa de calor da movimentação diária.
+- **Movimentos**: lista mensal agrupada por dia, com totais de entradas, saídas e resultado. Dois seletores, de conta e de categoria, abrem uma lista com as opções. O filtro de categoria acompanha o tipo escolhido: categorias de receita em Entradas e de despesa em Saídas. Ao filtrar por uma categoria, os lançamentos das subcategorias dela também aparecem. Com duas contas ou mais, o seletor de **conta** mostra só os lançamentos e transferências daquela conta, com os totais recalculados.
+- **Análises**: resultado por semana, mês ou ano, gastos e receitas por categoria, orçamento do mês e mapa de calor da movimentação diária. O gráfico acompanha o tema: fundo claro no tema claro e escuro no tema escuro.
 - **Orçamentos (limites)**: limite mensal por categoria para **qualquer mês**, escolhido com setas de mês anterior e próximo, com um resumo dos limites já definidos naquele mês. Um limite registrado pode ser **editado** ou **apagado**. O app avisa ao atingir parte do limite e ao estourá-lo.
 - **Calculadora de salário**: o usuário informa as receitas esperadas no próximo mês e quanto quer que sobre. O app usa os gastos do último mês, por categoria, e mostra quanto cada um representaria da receita e quanto reduzir para atingir a economia. Cada categoria pode ser marcada como **Manter**, **Moderado** ou **Drástico**, e a escolha fica salva no aparelho. Se a meta não fechar, o app avisa quanto falta. O resultado pode ser aplicado como limites do mês seguinte.
 - **Metas**: valor alvo, prazo opcional e reservas guardadas a partir de uma conta ou devolvidas a ela.
 - **Assessor de finanças**: dicas de atenção, alerta e elogio geradas a partir dos dados do período, com alertas de contas e recebimentos recorrentes atrasados que seguem a mesma regra da aba Recorrentes.
-- **Importação de extratos**: arquivos **OFX** (1.x SGML e 2.x XML), **CSV** e **PDF**, com detecção de duplicados, sugestão de categoria por palavras-chave e conciliação com o saldo informado no extrato. Uma linha que corresponde a um lançamento já registrado no app (mesmo tipo e valor, até 5 dias de diferença) é **vinculada** a ele em vez de duplicar. Isso vale também para a próxima ocorrência de uma recorrente paga antes do vencimento.
-- **Importação de faturas do cartão**: separada da importação de extratos. Fatura (OFX ou CSV) só pode ser ligada a um cartão e extrato só a uma conta; o app reconhece o tipo do arquivo e recusa o que vier na opção errada. As compras vão direto para o cartão escolhido, cada compra na fatura do seu mês. Uma compra com o mesmo valor e a mesma data de vencimento de outra já lançada no cartão é marcada como **cobrança duplicada** e não é importada. Pagamentos e estornos do arquivo são ignorados.
+- **Importação de extratos**: arquivos **OFX** (1.x SGML e 2.x XML), **CSV** e **PDF** (incluindo os dois modelos de extrato do Itaú), com escolha do que importar (período: última semana, último mês, últimos 2 meses ou personalizado; tipo: todas, só receitas ou só saídas; marcar ou desmarcar todas), detecção de duplicados, sugestão de categoria por palavras-chave e conciliação com o saldo informado no extrato. Uma linha que corresponde a um lançamento já registrado no app (mesmo tipo e valor, até 5 dias de diferença) é **vinculada** a ele em vez de duplicar. Isso vale também para a próxima ocorrência de uma recorrente paga antes do vencimento.
+- **Importação de faturas do cartão**: separada da importação de extratos. Fatura (OFX ou CSV) só pode ser ligada a um cartão e extrato só a uma conta; o app reconhece o tipo do arquivo e recusa o que vier na opção errada. As compras vão direto para o cartão escolhido, cada compra na fatura do seu mês. Uma compra com o mesmo valor e a mesma data de vencimento de outra já lançada no cartão é marcada como **cobrança duplicada** e não é importada. Pagamentos e estornos do arquivo são ignorados. Compras parceladas ("MAGLU PS5 SONY 5/12") viram um parcelamento com as parcelas que faltam (8, neste exemplo), cada uma na fatura do seu mês; sem a marcação "parcela/total", a cobrança entra como parcela única.
 - **Avisos de vencimento**: notificações às 11:30 e 17:30 para faturas e contas que vencem em 2 dias, amanhã, hoje ou que venceram ontem.
 - **Backup**: exportação e importação em JSON, backups automáticos diários em uma pasta escolhida pelo usuário (os 10 mais recentes são mantidos), criptografia opcional com senha e restauração do perfil em uma instalação nova.
 - **Aparência**: tema claro, escuro ou do sistema, e opção de preencher o app com dados de exemplo.
@@ -117,7 +115,7 @@ Para executar o código-fonte e contribuir com o projeto:
 - Conexão com a internet para baixar as dependências na primeira sincronização.
 - Emulador ou aparelho com **Android 8.0 ou superior** (`minSdk = 26`).
 
-Para utilizar o aplicativo, basta um aparelho Android compatível e o APK instalado.
+Para utilizar o aplicativo, basta um aparelho Android compatível e o app instalado pela Play Store.
 
 ---
 
@@ -151,7 +149,7 @@ O `AndroidManifest.xml` do app declara apenas `POST_NOTIFICATIONS`, usada pelos 
 
 A atividade inicial é `com.opablosantanaa.granalivre.App`. A classe `GranaLivreApplication` aplica o tema salvo e agenda as tarefas em segundo plano ao abrir o app.
 
-Para gerar o APK de release (com R8 e redução de recursos ativados), o resultado sai em `app/release/granalivre.apk`.
+Para gerar a versão de release (com R8 e redução de recursos ativados), use **Build > Generate Signed App Bundle or APK**. Os arquivos gerados ficam em `app/release/` e não são versionados; a chave de assinatura nunca deve ir para o repositório.
 
 ---
 
@@ -177,7 +175,8 @@ app/
 │   │   │   ├── BackupCipher.java        # Criptografia AES-GCM dos backups
 │   │   │   ├── DueReminder.java         # Janela e horários dos avisos
 │   │   │   ├── SalaryPlanner.java       # Calculadora de salário e cortes por prioridade
-│   │   │   ├── ofx/                     # Leitura de extratos OFX e sugestão de categoria
+│   │   │   ├── ParcelTag.java           # Leitura de parcelas ("5/12") nas faturas importadas
+│   │   │   ├── ofx/                     # Leitura de extratos e faturas OFX e CSV, e sugestão de categoria
 │   │   │   └── pdf/                     # Leitura de extratos e comprovantes em PDF
 │   │   ├── repository/                  # Validações, fluxos, importação e backup
 │   │   ├── worker/                      # Recorrências, avisos e backup (WorkManager)
@@ -186,6 +185,7 @@ app/
 │   │       ├── sheet/                   # Formulários em folhas inferiores
 │   │       ├── widget/                  # Gráficos e componentes desenhados em Canvas
 │   │       ├── prism/                   # Fundo animado em OpenGL
+│   │       ├── SelectMenu.java          # Seletores com lista de opções (Movimentos e importação)
 │   │       ├── FinanceAdvisor.java      # Dicas do assessor de finanças
 │   │       └── MainViewModel.java       # Estado compartilhado entre as telas
 │   ├── assets/                          # Política de privacidade e termos de uso (HTML)
@@ -199,10 +199,8 @@ app/
 ├── src/test/                            # Testes unitários e Robolectric
 ├── src/androidTest/                     # Testes instrumentados
 ├── schemas/                             # Schemas exportados do Room (versões 1 a 4)
-├── release/granalivre.apk               # Aplicativo disponível para instalação
 └── build.gradle.kts                     # Configuração do módulo Android
 
-design/                                  # Mascote e referências visuais das telas
 gradle/                                  # Wrapper e catálogo de dependências
 settings.gradle.kts                      # Configuração dos módulos
 ```
@@ -227,7 +225,8 @@ saldo = saldo inicial
 - **Cartão**: compra feita antes do dia de fechamento entra na fatura do mês; no dia do fechamento ou depois, na do mês seguinte. Compras afetam a conta somente quando a fatura é paga.
 - **Pagamento de fatura** não vira despesa, para o mesmo gasto não ser contado duas vezes.
 - **Recorrências** geram lançamentos pendentes até a data de hoje e só entram no saldo quando confirmadas.
-- **Importação de extrato**: cada lançamento recebe um identificador estável (`FITID` ou hash), e um índice único impede que o mesmo item entre duas vezes na mesma conta. Lançamentos feitos no app e vinculados a uma linha do extrato recebem esse identificador. Assim, a reimportação os reconhece.
+- **Importação de extrato**: cada lançamento recebe um identificador estável (`FITID` ou hash), e um índice único impede que o mesmo item entre duas vezes na mesma conta. Lançamentos feitos no app e vinculados a uma linha do extrato recebem esse identificador. Assim, a reimportação os reconhece. Só entram as linhas marcadas na revisão; as que ficam fora do período ou do tipo escolhidos não são importadas nem vinculadas.
+- **Importação de fatura**: uma compra com o mesmo valor e o mesmo vencimento de outra já lançada no cartão é bloqueada como duplicada. Uma parcela "5/12" cria as parcelas que faltam (5 a 12), cada uma na fatura do seu mês, com o mesmo valor.
 - **Calculadora de salário**: valor disponível = receitas esperadas − valor a sobrar. Se o gasto do último mês passar disso, o corte é dividido proporcionalmente a gasto × peso (Manter 0, Moderado 1, Drástico 2). Uma categoria nunca fica abaixo de zero: o excedente é redistribuído, e a soma das sugestões fecha no centavo.
 
 ---
@@ -261,14 +260,14 @@ Para verificar recursos, compatibilidade e problemas apontados pelo Android Lint
 .\gradlew.bat :app:lintDebug
 ```
 
-A suíte cobre as regras de domínio com JUnit puro (faturas, parcelas, recorrências, hash de senha, leitura de OFX e PDF, avisos, calculadora de salário e dicas do assessor) e os repositórios com **Robolectric** e banco em memória, sem precisar de emulador: saldo calculado, proteção de fatura paga, importação e conciliação de extratos, limites por mês, migrações do banco, ida e volta de backups criptografados e a corrente de avisos de vencimento.
+A suíte cobre as regras de domínio com JUnit puro (faturas, parcelas, recorrências, hash de senha, leitura de OFX, CSV e PDF dos bancos suportados, marcação de parcelas nas faturas, avisos, calculadora de salário e dicas do assessor) e os repositórios com **Robolectric** e banco em memória, sem precisar de emulador: saldo calculado, proteção de fatura paga, importação e conciliação de extratos, seleção do que importar, importação de faturas com cobranças duplicadas e parcelas, limites por mês, migrações do banco, ida e volta de backups criptografados e a corrente de avisos de vencimento.
 
 ---
 
 ## 🔧 Observações Importantes
 
 1. **Uso pessoal**: o app é um organizador financeiro e não se conecta a bancos. Os valores dependem do que é lançado ou importado pelo usuário.
-2. **Extratos**: a leitura de PDF depende do layout do banco. Extratos de cartão de crédito em OFX entram como receitas e despesas da conta escolhida. Arquivos acima de 15 MB são recusados.
+2. **Extratos e faturas**: a leitura de PDF depende do layout do banco; faturas só são aceitas em OFX ou CSV. Extrato só vai para uma conta e fatura só para um cartão. Uma descrição de fatura que termine numa data curta ("LOJA 05/11") é lida como parcela 5 de 11; nesse caso, desmarque a linha na revisão. Arquivos acima de 15 MB são recusados.
 3. **Pagamento de fatura**: a fatura é paga sempre pelo total. Pagamento parcial de fatura não é suportado.
 4. **Senha do backup**: sem ela, os backups protegidos não podem ser abertos em nenhum aparelho.
 5. **Notificações**: no Android 13 ou superior, os avisos dependem da permissão de notificações concedida pelo usuário.

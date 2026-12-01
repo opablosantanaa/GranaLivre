@@ -254,4 +254,21 @@
         <item name="android:textColor">@color/gl_text</item>
         <item name="android:textColorHint">@color/gl_text_secondary</item>
     </style>
+    <style name="SelectTrigger">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_select_trigger</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textColor">@color/gl_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="drawableEndCompat">@drawable/ic_chevron_down</item>
+        <item name="drawableTint">@color/gl_text_secondary</item>
+    </style>
 </resources>

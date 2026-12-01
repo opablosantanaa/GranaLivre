@@ -37,4 +37,10 @@
     <color name="gl_on_light_silk">#1A2B2E</color>
     <color name="gl_on_light_silk_secondary">#5B6B6E</color>
     <color name="gl_on_light_silk_line">#401A2B2E</color>
+
+    <color name="gl_chart_bg">#FFFFFF</color>
+    <color name="gl_chart_line">#1F1A2B2E</color>
+    <color name="gl_chart_text">#1A2B2E</color>
+    <color name="gl_chart_text_secondary">#5B6B6E</color>
+    <color name="gl_chart_pill">#E3ECEB</color>
 </resources>
