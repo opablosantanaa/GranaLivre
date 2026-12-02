@@ -52,6 +52,7 @@ public class RecurrenceRepository extends BaseRepository {
     public void settle(Recurrence recurrence, LocalDate settledOn, RepositoryCallback<Void> callback) {
         execute(() -> {
             database.runInTransaction(() -> {
+                requireNotOnCard(recurrence);
                 FinancialTransactionDao transactionDao = database.financialTransactionDao();
                 FinancialTransaction pending = transactionDao.findOldestPendingByRecurrence(recurrence.getRecurrence_id());
                 if (pending != null) {
@@ -73,6 +74,7 @@ public class RecurrenceRepository extends BaseRepository {
 
     public void settlePartial(Recurrence recurrence, long cents, LocalDate settledOn, RepositoryCallback<Boolean> callback) {
         execute(() -> database.runInTransaction(() -> {
+            requireNotOnCard(recurrence);
             require(cents > 0, "O valor deve ser maior que zero");
             FinancialTransactionDao transactionDao = database.financialTransactionDao();
             FinancialTransaction pending = transactionDao.findOldestPendingByRecurrence(recurrence.getRecurrence_id());
@@ -106,6 +108,12 @@ public class RecurrenceRepository extends BaseRepository {
             transactionDao.update(pending);
             return false;
         }), callback);
+    }
+
+    private void requireNotOnCard(Recurrence recurrence) {
+        Recurrence stored = recurrenceDao.findById(recurrence.getRecurrence_id());
+        require(stored == null || stored.getCard_id() == null,
+                "Despesa no cartão é paga pela fatura, não individualmente");
     }
 
     private FinancialTransaction openNextOccurrence(long recurrenceId) {

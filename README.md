@@ -224,7 +224,7 @@ saldo = saldo inicial
 
 - **Cartão**: compra feita antes do dia de fechamento entra na fatura do mês; no dia do fechamento ou depois, na do mês seguinte. Compras afetam a conta somente quando a fatura é paga.
 - **Pagamento de fatura** não vira despesa, para o mesmo gasto não ser contado duas vezes.
-- **Recorrências** geram lançamentos pendentes até a data de hoje e só entram no saldo quando confirmadas.
+- **Recorrências** geram lançamentos pendentes até a data de hoje e só entram no saldo quando confirmadas. As que estão no cartão entram direto na fatura do mês e são quitadas com ela, sem pagamento individual.
 - **Importação de extrato**: cada lançamento recebe um identificador estável (`FITID` ou hash), e um índice único impede que o mesmo item entre duas vezes na mesma conta. Lançamentos feitos no app e vinculados a uma linha do extrato recebem esse identificador. Assim, a reimportação os reconhece. Só entram as linhas marcadas na revisão; as que ficam fora do período ou do tipo escolhidos não são importadas nem vinculadas.
 - **Importação de fatura**: uma compra com o mesmo valor e o mesmo vencimento de outra já lançada no cartão é bloqueada como duplicada. Uma parcela "5/12" cria as parcelas que faltam (5 a 12), cada uma na fatura do seu mês, com o mesmo valor.
 - **Calculadora de salário**: valor disponível = receitas esperadas − valor a sobrar. Se o gasto do último mês passar disso, o corte é dividido proporcionalmente a gasto × peso (Manter 0, Moderado 1, Drástico 2). Uma categoria nunca fica abaixo de zero: o excedente é redistribuído, e a soma das sugestões fecha no centavo.

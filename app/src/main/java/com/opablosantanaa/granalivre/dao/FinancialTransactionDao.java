@@ -42,6 +42,10 @@ public interface FinancialTransactionDao {
             + "ORDER BY transaction_date DESC, transaction_id DESC")
     LiveData<List<FinancialTransaction>> getByAccount(long accountId);
 
+    @Query("UPDATE transactions SET transaction_paid = 1 WHERE transaction_paid = 0 "
+            + "AND card_id IS NOT NULL AND recurrence_id IS NOT NULL AND transaction_date <= :today")
+    int settleCardRecurrences(LocalDate today);
+
     @Query("SELECT * FROM transactions WHERE recurrence_id = :recurrenceId AND transaction_paid = 0 "
             + "ORDER BY transaction_date LIMIT 1")
     FinancialTransaction findOldestPendingByRecurrence(long recurrenceId);

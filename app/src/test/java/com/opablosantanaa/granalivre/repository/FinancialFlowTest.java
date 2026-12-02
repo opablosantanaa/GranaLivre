@@ -201,6 +201,41 @@ public class FinancialFlowTest extends DatabaseTest {
     }
 
     @Test
+    public void cardRecurrenceIsNeverLeftPendingSoItIsNotOverdue() {
+        long cardId = createCard(userId, accountId, 28, 4);
+        Recurrence recurrence = new Recurrence();
+        recurrence.setUser_id(userId);
+        recurrence.setCard_id(cardId);
+        recurrence.setCategory_id(expenseCategoryId);
+        recurrence.setRecurrence_type(TransactionType.DESPESA);
+        recurrence.setRecurrence_amount_cents(2_190);
+        recurrence.setRecurrence_description("Spotify");
+        recurrence.setRecurrence_frequency(RecurrenceFrequency.MENSAL);
+        recurrence.setRecurrence_start_date(LocalDate.now().minusMonths(2));
+
+        long recurrenceId = success((RepositoryCallback<Long> callback) -> new RecurrenceRepository(database, DIRECT, DIRECT)
+                .insert(recurrence, callback));
+
+        String generated = "SELECT * FROM transactions WHERE recurrence_id = " + recurrenceId;
+        assertEquals(3, database.query(generated, null).getCount());
+        assertNull(database.financialTransactionDao().findOldestPendingByRecurrence(recurrenceId));
+        assertEquals(3, database.query(generated + " AND invoice_id IS NOT NULL", null).getCount());
+        assertEquals(100_000, database.accountDao().findBalance(accountId));
+
+        // Lançamento gerado como pendente por uma versão anterior é corrigido na próxima geração.
+        database.getOpenHelper().getWritableDatabase().execSQL(
+                "UPDATE transactions SET transaction_paid = 0 WHERE recurrence_id = " + recurrenceId);
+        new RecurrenceGenerator(database).generateUntil(LocalDate.now());
+        assertNull(database.financialTransactionDao().findOldestPendingByRecurrence(recurrenceId));
+
+        // Sem pagamento individual: a cobrança é quitada só pela fatura.
+        RecurrenceRepository recurrences = new RecurrenceRepository(database, DIRECT, DIRECT);
+        failure((RepositoryCallback<Void> callback) -> recurrences.settle(recurrence, LocalDate.now(), callback));
+        failure((RepositoryCallback<Boolean> callback) -> recurrences.settlePartial(recurrence, 1_000, LocalDate.now(), callback));
+        assertEquals(3, database.query(generated, null).getCount());
+    }
+
+    @Test
     public void recurrenceWithPastEndDateIsDeactivated() {
         Recurrence recurrence = new Recurrence();
         recurrence.setUser_id(userId);

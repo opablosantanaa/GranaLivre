@@ -182,7 +182,8 @@ public class RecurringScreen extends Screen {
         statusView.setTextColor(statusColor);
         TextViewCompat.setCompoundDrawableTintList(statusView, ColorStateList.valueOf(statusColor));
         MaterialButton settle = row.findViewById(R.id.settle);
-        settle.setVisibility(status.canSettle() ? View.VISIBLE : View.GONE);
+        // Recorrente no cartão é quitada pela fatura, sem pagamento individual.
+        settle.setVisibility(status.canSettle() && r.getCard_id() == null ? View.VISIBLE : View.GONE);
         settle.setText(income() ? R.string.settle_receive : R.string.settle_pay);
         settle.setContentDescription(settle.getText() + ", " + r.getRecurrence_description());
         settle.setOnClickListener(v -> confirmSettle(r, status, settle));

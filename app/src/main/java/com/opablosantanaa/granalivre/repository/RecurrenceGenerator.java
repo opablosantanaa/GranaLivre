@@ -25,6 +25,8 @@ public class RecurrenceGenerator {
 
     public int generateUntil(LocalDate today) {
         int created = 0;
+        // Corrige recorrentes de cartão geradas antes como pendentes, que apareciam como atrasadas.
+        transactionDao.settleCardRecurrences(today);
         for (Recurrence recurrence : recurrenceDao.getAllActive()) {
             created += database.runInTransaction(() -> generate(recurrence, today));
         }
@@ -41,6 +43,8 @@ public class RecurrenceGenerator {
         int created = 0;
         for (LocalDate date : dates) {
             FinancialTransaction transaction = buildTransaction(recurrence, date);
+            // Compra no cartão é lançada na fatura ao chegar a data; quem se paga é a fatura, não a compra.
+            transaction.setTransaction_paid(recurrence.getCard_id() != null);
             try {
                 rules.prepare(transaction);
             } catch (ValidationException skipped) {
